@@ -1,0 +1,33 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /detectai/
+
+  # Route specific API endpoints to their PHP handlers
+  RewriteRule ^api/challenges/reorder$ api/reorder_challenges.php [L,QSA]
+  RewriteRule ^api/score$ api/save_score.php [L,QSA]
+
+  # Route RESTful paths with IDs to PHP scripts
+  RewriteCond %{REQUEST_METHOD} DELETE
+  RewriteRule ^api/challenges/([0-9]+)$ api/delete_challenge.php?id=$1 [L,QSA]
+
+  RewriteCond %{REQUEST_METHOD} PUT
+  RewriteRule ^api/challenges/([0-9]+)$ api/challenges.php?id=$1 [L,QSA]
+
+  RewriteRule ^api/admins/([0-9]+)$ api/admins.php?id=$1 [L,QSA]
+
+  # Route auth actions
+  RewriteRule ^api/auth/login$ api/auth.php?action=login [L,QSA]
+  RewriteRule ^api/auth/verify$ api/auth.php?action=verify [L,QSA]
+
+  # 1. Handle extension-less PHP calls for the API
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}\.php -f
+  RewriteRule ^api/(.*)$ api/$1.php [L]
+
+  # 2. SPA Routing: Forward all non-file/non-dir requests to index.html
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} !^/detectai/api/
+  RewriteRule . /detectai/index.html [L]
+</IfModule>
